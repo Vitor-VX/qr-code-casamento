@@ -372,3 +372,40 @@ a.g-action-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px #7c4a3a1
  .g-customize-form{padding:18px}
  .g-phone iframe{height:540px}
 }
+
+/* Álbum convidado clean — referência: capa, nomes, tabs, grid */
+.g-clean{padding-bottom:28px;background:#fffdf9}
+.g-clean-cover{position:relative;max-width:760px;margin:0 auto;height:min(46vh,430px);overflow:hidden;background:#f3e4dc}
+.g-clean-cover img{width:100%;height:100%;object-fit:cover;object-position:center 32%;display:block}
+.g-clean-cover::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,#fffdf9)}
+.g-clean-cover-empty{height:100%;display:grid;place-items:center;color:var(--g-rose);background:linear-gradient(160deg,#f8e6e0,#f3e2c8)}
+.g-clean-brand{position:absolute;z-index:2;top:14px;left:14px;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:99px;background:#fffdf9d9;color:var(--g-ink);font:700 12px 'DM Sans',sans-serif;backdrop-filter:blur(8px)}
+.g-clean-head{max-width:760px;margin:0 auto;padding:2px 20px 18px;text-align:center}
+.g-clean-head h1{font-family:Fraunces,Georgia,serif;font-size:clamp(38px,8vw,58px);font-weight:600;line-height:1.05;margin:0}
+.g-clean-head p{margin:8px auto 0;color:var(--g-muted);font-size:16px;line-height:1.5;max-width:520px}
+.g-clean-meta{display:flex;justify-content:center;gap:8px;margin-top:12px;color:#7a5a3d;font-size:13px;font-weight:700}
+.g-clean-meta span{padding:6px 11px;border:1px solid var(--g-line);border-radius:99px;background:#fffaf2}
+.g-clean-tabs{position:sticky;top:0;z-index:50;max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;background:#fffdf9f2;backdrop-filter:blur(10px);border-top:1px solid #f1e2da;border-bottom:1px solid #e8d5cb}
+.g-clean-tabs button,.g-clean-tabs a{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 8px;border:0;background:none;color:#6f554d;font:700 15px 'DM Sans',sans-serif;text-decoration:none;cursor:pointer;position:relative}
+.g-clean-tabs .active{color:var(--g-ink)}
+.g-clean-tabs .active::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:3px;border-radius:99px;background:var(--g-rose)}
+.g-clean .g-gallery{max-width:760px;padding:24px 0 8px}
+.g-clean .g-heading{padding:0 16px;margin-bottom:14px;align-items:center}
+.g-clean .g-gallery h2{font-size:30px;margin:0}
+.g-clean-tools{display:inline-flex;align-items:center;gap:12px;color:var(--g-muted);font-size:13px;font-weight:700}
+.g-clean-tools button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--g-rose);font:700 13px 'DM Sans',sans-serif;cursor:pointer;padding:6px 0}
+.g-clean .g-filters{padding:0 16px}
+.g-clean .g-grid{gap:3px}
+.g-clean .g-tile{border-radius:0}
+.g-clean .g-empty{margin:0 16px}
+.g-clean .g-bingo{padding-top:34px}
+.g-clean .g-bingo .g-heading{padding:0 16px}
+.g-clean .g-bingo-grid{padding:0 16px}
+@media(max-width:640px){
+ .g-clean{padding-bottom:24px}
+ .g-clean-cover{height:38dvh;min-height:270px}
+ .g-clean-head{padding-top:0}
+ .g-clean .g-gallery{padding-top:20px}
+ .g-clean .g-grid{margin:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ .g-clean .g-tile{border-radius:0}
+}

@@ -139,39 +139,24 @@ export default function Gallery({id,screen=false}){
    {qr&&<div className="g-screen-qr"><img src={qr} alt="Código QR del álbum"/><b>Escanea y comparte</b><span>Sin descargar una app</span></div>}</div>
   <button className="g-full" onClick={()=>document.documentElement.requestFullscreen?.()}><Maximize size={17}/> Pantalla completa</button>
  </main>;
- return <main className="g-shell" style={themeVars(album.theme)}>
-  <nav className="g-nav">
-   <a href="/" className="g-brand"><span className="g-brand-mark"><Heart size={16}/></span>Miradas</a>
-   <span className="g-live"><span className="g-pulse"/> {connected?'En vivo':'Galería compartida'}</span>
+ return <main className="g-shell g-clean" style={themeVars(album.theme)}>
+  <section className="g-clean-cover">
+   {album.coverUrl?<img src={album.coverUrl} alt={'Foto de '+album.names}/>:<div className="g-clean-cover-empty"><Heart size={34}/></div>}
+   <span className="g-clean-brand"><Heart size={14}/> Miradas</span>
+  </section>
+  <section className="g-clean-head">
+   <h1>{album.names}</h1>
+   <p>{album.welcome||'Sean bienvenidos a nuestro día'}</p>
+   {(album.date||countdown)&&<div className="g-clean-meta">{album.date&&<span>{album.date}</span>}{countdown&&<span>Faltan {countdown}</span>}</div>}
+  </section>
+  <nav className="g-clean-tabs" aria-label="Álbum">
+   <button type="button" onClick={()=>{setOpen(true);setNotice('')}}><Camera size={17}/> Enviar Fotos</button>
+   <a href="#galeria" className="active"><Images size={17}/> Ver Galería</a>
   </nav>
-  <section className={'g-hero'+(album.coverUrl?' g-hero-cover':'')} style={album.coverUrl?{backgroundImage:'linear-gradient(#2a141a66,#2a141a99),url('+album.coverUrl+')'}:undefined}>
-   <div className="g-hero-inner">
-    <span className="g-eyebrow">✦ Álbum de la celebración ✦</span>
-    <h1>{album.names}</h1>
-    <div className="g-ornament" aria-hidden="true"><span/><Heart size={15}/><span/></div>
-    <p>{album.welcome||'La fiesta, vista desde tus ojos. Comparte tus fotos y videos y forma parte del segundo álbum.'}</p>
-    {album.date&&<div className="g-date-pill"><CalendarHeart size={16}/> {album.date}</div>}
-    {countdown&&<div className="g-date-pill g-countdown"><Timer size={16}/> Faltan {countdown}</div>}
-    <div className="g-hero-actions">
-     <button className="g-primary g-primary-big" onClick={()=>{setOpen(true);setNotice('')}}><Camera size={20}/> Enviar fotos</button>
-     <a className="g-secondary" href="#galeria"><Images size={19}/> Ver la galería</a>
-     {!!entries.length&&<button className="g-secondary" onClick={()=>{setSelected(0);setStories(true)}}><Play size={19}/> Historias</button>}
-    </div>
-    <div className="g-hero-note"><Sparkles size={14}/> Sin descargar una app · Fotos y videos · Hasta 20 MB por archivo</div>
-   </div>
-  </section>
-  <section className="g-gallery g-bingo">
-   <div className="g-heading"><div><span className="g-eyebrow">Juega con tus invitados</span><h2>Bingo de fotos</h2></div>
-    <span className="g-count">{doneChallenges.size}/{CHALLENGES.length} desafíos</span></div>
-   <div className="g-bingo-grid">{CHALLENGES.map(c=><button key={c.id} type="button"
-     className={'g-bingo-cell'+(doneChallenges.has(c.id)?' done':'')}
-     onClick={()=>{setChallenge(c.id);setOpen(true);setNotice('')}}>
-     <span>{doneChallenges.has(c.id)?<Check size={18}/>:<Camera size={18}/>}</span>{c.label}</button>)}</div>
-  </section>
   <section className="g-gallery" id="galeria">
    <div className="g-heading">
-    <div><span className="g-eyebrow">Recuerdos compartidos</span><h2>La galería</h2></div>
-    <span className="g-count"><Images size={16}/> {visible.length} {visible.length===1?'recuerdo':'recuerdos'}</span>
+    <div><h2>Recuerdos</h2></div>
+    <span className="g-clean-tools"><span>{visible.length} {visible.length===1?'foto':'fotos'}</span>{!!entries.length&&<button type="button" onClick={()=>{setSelected(0);setStories(true)}}><Play size={14}/> Historias</button>}</span>
    </div>
    {!!entries.length&&<div className="g-filters"><Filter size={16}/>
     <select value={filterGuest} onChange={e=>setFilterGuest(e.target.value)} aria-label="Filtrar por invitado">
@@ -192,10 +177,14 @@ export default function Gallery({id,screen=false}){
       onClick={e=>{e.stopPropagation();react(item)}}><Heart size={15} fill={liked.has(item.id)?'currentColor':'none'}/>{item.reactions||''}</button>
     </div>)}</div>}
   </section>
-  <div className="g-sticky-bar">
-   <a href="#galeria"><Images size={19}/> Galería</a>
-   <button onClick={()=>{setOpen(true);setNotice('')}}><Camera size={19}/> Enviar fotos</button>
-  </div>
+  <section className="g-gallery g-bingo">
+   <div className="g-heading"><div><span className="g-eyebrow">Juega con tus invitados</span><h2>Bingo de fotos</h2></div>
+    <span className="g-count">{doneChallenges.size}/{CHALLENGES.length} desafíos</span></div>
+   <div className="g-bingo-grid">{CHALLENGES.map(c=><button key={c.id} type="button"
+     className={'g-bingo-cell'+(doneChallenges.has(c.id)?' done':'')}
+     onClick={()=>{setChallenge(c.id);setOpen(true);setNotice('')}}>
+     <span>{doneChallenges.has(c.id)?<Check size={18}/>:<Camera size={18}/>}</span>{c.label}</button>)}</div>
+  </section>
   {open&&<div className="g-overlay" onClick={()=>!busy&&setOpen(false)}><section className="g-dialog" role="dialog" aria-modal="true" aria-label="Compartir recuerdos" onClick={e=>e.stopPropagation()}>
    <button type="button" className="g-close" onClick={()=>setOpen(false)} disabled={busy} aria-label="Cerrar"><X size={22} strokeWidth={2.6}/></button>
    <span className="g-eyebrow">✦ Tu mirada cuenta ✦</span><h2>Enviar fotos</h2><p>Elige tus mejores fotos o videos de la celebración. Aparecerán en la galería al instante.</p>
