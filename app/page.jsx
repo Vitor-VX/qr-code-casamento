@@ -36,7 +36,7 @@ export default function Page(){
   const tick=()=>setSeconds(Math.max(0,Math.ceil((end-Date.now())/1000)));
   tick();const t=setInterval(tick,1000);return()=>clearInterval(t)},[]);
  const cd=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
- const price=tier==='pro'?499:289;
+ const price=tier==='pro'?249:149;
  function playPresentation(){
   const video=videoRef.current;if(!video)return;
   video.muted=false;
@@ -148,7 +148,7 @@ export default function Page(){
    <div className="plans">
     <div className="plan">
      <div className="plan-name script">Esencial</div>
-     <div className="price">$289</div>
+     <div className="price">$149</div>
      <div className="once">Pago único · sin mensualidad</div>
      <ul>
       <li>Álbum QR, invitados ilimitados</li>
@@ -164,7 +164,7 @@ export default function Page(){
     <div className="plan pro">
      <div className="tag">El favorito</div>
      <div className="plan-name script">Pro</div>
-     <div className="price">$499</div>
+     <div className="price">$249</div>
      <div className="once">Pago único · sin mensualidad</div>
      <ul>
       <li>Todo lo del Esencial</li>
@@ -178,7 +178,7 @@ export default function Page(){
     <button className="btn" onClick={()=>chooseTier('pro')}>Quiero Pro</button>
     </div>
    </div>
-   <p style={{textAlign:'center',color:'var(--muted)',fontSize:14,marginTop:18}}>La diferencia es pequeña: por $210 más, tu álbum vive 6 meses y te llevas desafíos + PDF de retrospectiva.</p>
+   <p style={{textAlign:'center',color:'var(--muted)',fontSize:14,marginTop:18}}>La diferencia es pequeña: por $100 más, tu álbum vive 6 meses y te llevas desafíos + PDF de retrospectiva.</p>
   </section>
 
   <section style={{paddingTop:0}}>
@@ -209,9 +209,9 @@ export default function Page(){
   <div className="final">
    <div className="script" style={{fontSize:40,color:'var(--gold)'}}>Tu fiesta, contada por todos</div>
    <h2>No dejes que las mejores fotos de tu boda se pierdan en celulares ajenos</h2>
-   <p>Activa el plan Pro hoy: álbum 6 meses después del evento, desafíos por mesa, ZIP completo y PDF de retrospectiva, por un solo pago de $499 MXN.</p>
-   <button className="btn" onClick={()=>chooseTier('pro')}>Activar mi álbum Pro — $499</button>
-   <div style={{marginTop:16}}><a href="#planes" style={{color:'#C9B8A6'}}>o ver el plan Esencial de $289</a></div>
+   <p>Activa el plan Pro hoy: álbum 6 meses después del evento, desafíos por mesa, ZIP completo y PDF de retrospectiva, por un solo pago de $249 MXN.</p>
+   <button className="btn" onClick={()=>chooseTier('pro')}>Activar mi álbum Pro — $249</button>
+   <div style={{marginTop:16}}><a href="#planes" style={{color:'#C9B8A6'}}>o ver el plan Esencial de $149</a></div>
   </div>
 
   <footer>Miradas<br/>Pago único SPEI / OXXO · Garantía de 7 días · Tu álbum es privado<br/><span style={{fontSize:12}}>Las imágenes de esta página son ilustrativas.</span></footer>

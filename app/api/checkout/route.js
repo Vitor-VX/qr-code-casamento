@@ -10,7 +10,7 @@ export async function POST(request){
   const {XPAG_API_BASE,XPAG_CLIENT_ID,XPAG_CLIENT_SECRET,RESEND_API_KEY,RESEND_FROM}=process.env;
   if(!remote||!XPAG_API_BASE||!XPAG_CLIENT_ID||!XPAG_CLIENT_SECRET||!RESEND_API_KEY||!RESEND_FROM)
    return Response.json({error:'Los pagos y la entrega aún no están configurados.'},{status:503});
-  const base=appBase(),order={id:randomUUID(),ownerToken:randomUUID(),email:String(email).trim(),tier,method,names:String(names).trim().slice(0,80),date:String(date||'').slice(0,40),amount:tier==='pro'?499:289,status:'pending'};
+  const base=appBase(),order={id:randomUUID(),ownerToken:randomUUID(),email:String(email).trim(),tier,method,names:String(names).trim().slice(0,80),date:String(date||'').slice(0,40),amount:tier==='pro'?249:149,status:'pending'};
   await saveOrder(order);
   const r=await fetch(XPAG_API_BASE.replace(/\/$/,'')+'/cashin',{method:'POST',headers:{'Content-Type':'application/json','X-Client-Id':XPAG_CLIENT_ID,'X-Client-Secret':XPAG_CLIENT_SECRET},
    body:JSON.stringify({currency:'MXN',amount:order.amount,method,external_id:order.id,description:'Álbum Miradas '+tier,webhook_url:base+'/api/webhooks/xpag',payerData:{email:order.email}})});

@@ -4,7 +4,7 @@
 
 - **Sitio:** https://album-qr-boda-mx.vercel.app/
 - **Stack:** Next.js (App Router) + React + Tailwind CSS, Google Fonts (Fraunces, Great Vibes, Inter), iconos SVG Lucide.
-- **Planes:** Esencial $289 MXN / Pro $499 MXN, pago único SPEI u OXXO (checkout vía backend existente).
+- **Planes:** Esencial $149 MXN / Pro $249 MXN, pago único SPEI u OXXO (checkout vía backend existente).
 - **Retención:** álbum activo 3 meses (Esencial) o 6 meses (Pro) después del evento; ZIP en alta calidad y PDF de retrospectiva antes de la eliminación.
 
 ## Desarrollo
