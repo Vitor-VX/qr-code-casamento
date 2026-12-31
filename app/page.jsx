@@ -32,7 +32,7 @@ export default function Page(){
  const [busy,setBusy]=useState(false);
  const [toast,setToast]=useState('');
  const [seconds,setSeconds]=useState(900);
- useEffect(()=>{const end=Date.now()+900000;
+ useEffect(()=>{if(typeof window!=='undefined'&&window.fbq)window.fbq('track','ViewContent',{content_name:'Miradas Album QR',content_type:'product'});const end=Date.now()+900000;
   const tick=()=>setSeconds(Math.max(0,Math.ceil((end-Date.now())/1000)));
   tick();const t=setInterval(tick,1000);return()=>clearInterval(t)},[]);
  const cd=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
@@ -43,7 +43,7 @@ export default function Page(){
   setVideoStarted(true);
   video.play().catch(()=>setVideoStarted(false));
  }
- function chooseTier(t){if(!seconds){showToast('La oferta terminó. Recarga la página para iniciar otra visita.');return}setTier(t);setPaybox(null)}
+ function chooseTier(t){if(!seconds){showToast('La oferta terminó. Recarga la página para iniciar otra visita.');return}setTier(t);setPaybox(null);if(typeof window!=='undefined'&&window.fbq)window.fbq('track','InitiateCheckout',{content_name:'Miradas '+t,value:t==='pro'?249:149,currency:'MXN'})}
  function showToast(t){setToast(t);setTimeout(()=>setToast(''),3400)}
  async function pay(){
   if(!seconds){showToast('La oferta de esta visita terminó. Recarga la página.');return}
