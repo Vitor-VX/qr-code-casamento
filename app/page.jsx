@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {QrTableCard, StepPreview, TrustSection} from './landing-elements';
 import DeliverableCarousel from './deliverable-carousel';
 import ChallengeShowcase from './challenge-showcase';
-import {Camera,Smartphone,Sunrise,ShieldCheck,Zap,CreditCard,Video,Download,Mail,Lock,Printer,Trophy,FileArchive,Heart,Play} from 'lucide-react';
+import {Camera,Smartphone,Sunrise,ShieldCheck,Zap,CreditCard,Video,Download,Mail,Lock,Printer,Trophy,FileArchive,Heart,Play,Copy,Check,Sparkles} from 'lucide-react';
 
 const IMGS=[1,2,3,4,4,3,1,4,2].map(i=>'/images/boda-'+i+'.jpg');
 const u=i=>i;
@@ -30,6 +30,7 @@ export default function Page(){
  const [eventDate,setEventDate]=useState('');
  const [paybox,setPaybox]=useState(null);
  const [busy,setBusy]=useState(false);
+ const [copied,setCopied]=useState(false);
  const [toast,setToast]=useState('');
  const [seconds,setSeconds]=useState(900);
  useEffect(()=>{if(typeof window!=='undefined'&&window.fbq)window.fbq('track','ViewContent',{content_name:'Miradas Album QR',content_type:'product'});const end=Date.now()+900000;
@@ -43,7 +44,7 @@ export default function Page(){
   setVideoStarted(true);
   video.play().catch(()=>setVideoStarted(false));
  }
- function chooseTier(t){if(!seconds){showToast('La oferta terminó. Recarga la página para iniciar otra visita.');return}setTier(t);setPaybox(null);if(typeof window!=='undefined'&&window.fbq)window.fbq('track','InitiateCheckout',{content_name:'Miradas '+t,value:t==='pro'?249:149,currency:'MXN'})}
+ function chooseTier(t){if(!seconds){showToast('La oferta terminó. Recarga la página para iniciar otra visita.');return}setTier(t);setPaybox(null);setCopied(false);if(typeof window!=='undefined'&&window.fbq)window.fbq('track','InitiateCheckout',{content_name:'Miradas '+t,value:t==='pro'?249:149,currency:'MXN'})}
  function showToast(t){setToast(t);setTimeout(()=>setToast(''),3400)}
  async function pay(){
   if(!seconds){showToast('La oferta de esta visita terminó. Recarga la página.');return}
@@ -52,9 +53,15 @@ export default function Page(){
   try{
    if(!eventNames.trim()){showToast('Escribe los nombres de la pareja.');setBusy(false);return}
    const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({method,email,tier,names:eventNames,date:eventDate})});
-   const d=await r.json();if(!r.ok)throw Error(d.error);setPaybox(d);
+   const d=await r.json();if(!r.ok)throw Error(d.error);setCopied(false);setPaybox(d);
   }catch(e){showToast(e.message||'Error de conexión, intenta de nuevo')}
   setBusy(false);
+ }
+ const paymentCode=paybox?.clabe||paybox?.reference||'';
+ async function copyPaymentCode(){
+  try{await navigator.clipboard.writeText(paymentCode)}
+  catch{const ta=document.createElement('textarea');ta.value=paymentCode;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+  setCopied(true);showToast(paybox?.clabe?'CLABE copiada':'Referencia copiada');setTimeout(()=>setCopied(false),2600);
  }
  return(<>
  <div className="bar"><span>Reserva hoy y úsalo el día de tu evento</span><span className="bar-timer">⏳ Esta oferta vence en <b>{seconds ? cd : "Finalizada"}</b></span></div>
@@ -218,8 +225,27 @@ export default function Page(){
  </div>
 
  {tier&&<div className="modal open" onClick={e=>{if(e.target.className.includes('modal'))setTier(null)}}>
-  <div className="sheet">
-   <button className="close" onClick={()=>setTier(null)}>×</button>
+  <div className={`sheet ${paymentCode?'sheet-success':''}`}>
+   <button className="close" onClick={()=>setTier(null)} aria-label="Cerrar">×</button>
+   {paymentCode?<div className="checkout-success">
+    <div className="confetti" aria-hidden="true">{Array.from({length:42}).map((_,i)=><span key={i} style={{'--x':`${(i*37)%100}%`,'--y':`${(i*53)%190}px`,'--d':`${(i%9)*0.09}s`,'--r':`${(i*47)%360}deg`,'--c':['#B76E79','#C9A24B','#7A9B76','#E8B4B8','#F3D27A'][i%5]}}/>)}</div>
+    <div className="success-badge"><Sparkles size={18}/> Pago generado</div>
+    <h3>¡Ya casi es tuyo!</h3>
+    <p className="muted success-intro">{paybox.clabe?'Transfiere el monto exacto a esta CLABE exclusiva.':'Paga el monto exacto en OXXO con esta referencia exclusiva.'}</p>
+    <div className="payment-code-card">
+     <span>{paybox.clabe?'Tu CLABE SPEI exclusiva':'Tu referencia OXXO exclusiva'}</span>
+     <strong>{paymentCode}</strong>
+     <button className={`copy-code ${copied?'copied':''}`} onClick={copyPaymentCode}>{copied?<><Check size={19}/> ¡Copiada!</>:<><Copy size={19}/> {paybox.clabe?'Copiar CLABE':'Copiar referencia'}</>}</button>
+    </div>
+    <div className="payment-details">
+     <div><span>Plan</span><b>{tier==='pro'?'Pro':'Esencial'}</b></div>
+     <div><span>Monto exacto</span><b>${paybox.amount} MXN</b></div>
+     {paybox.bank&&<div><span>Banco</span><b>{paybox.bank}</b></div>}
+     {paybox.beneficiary&&<div><span>Beneficiario</span><b>{paybox.beneficiary}</b></div>}
+    </div>
+    {paybox.barcode&&<img className="payment-barcode" src={paybox.barcode} alt="Código de barras OXXO"/>}
+    <p className="success-note">Al confirmarse el pago, tu álbum llegará a <b>{email}</b>. Guarda tu comprobante.</p>
+   </div>:<>
    <h3>Álbum {tier==='pro'?'Pro':'Esencial'} — ${price} MXN</h3>
    <p className="muted">Pago único. Tu acceso llega por correo al confirmarse el pago.</p>
    <div className="field"><label>Tu correo (ahí llega tu álbum)</label>
@@ -234,15 +260,8 @@ export default function Page(){
      <button className={method==='OXXO'?'on':''} onClick={()=>setMethod('OXXO')}>🏪 OXXO</button>
     </div></div>
    <button className="btn" style={{width:'100%'}} disabled={busy} onClick={pay}>{busy?'Generando tu pago…':`Generar pago de $${price} MXN`}</button>
-   {paybox&&(paybox.clabe||paybox.reference?
-    <div className="paybox" style={{display:'block'}}>
-     {paybox.clabe?<><b>Transfiere por SPEI</b> a esta CLABE:<div className="big">{paybox.clabe}</div>Banco: <b>{paybox.bank||'—'}</b> · Monto exacto: <b>${paybox.amount} MXN</b></>
-      :<><b>Paga en OXXO</b> con esta referencia:<div className="big">{paybox.reference}</div>Monto exacto: <b>${paybox.amount} MXN</b></>}
-      {paybox.beneficiary&&<div>Beneficiario: {paybox.beneficiary}</div>}
-      {paybox.barcode&&<img src={paybox.barcode} alt="Código de barras OXXO" style={{maxWidth:'100%'}}/>}
-      <br/><span style={{color:'var(--muted)',fontSize:13.5}}>Al confirmarse, tu álbum llega a <b>{email}</b>. Guarda tu comprobante.</span>
-    </div>
-    :<div className="paybox" style={{display:'block'}}>No pudimos generar el pago en este momento. Inténtalo de nuevo en unos minutos.</div>)}
+   {paybox&&<div className="paybox" style={{display:'block'}}>No pudimos generar el pago en este momento. Inténtalo de nuevo en unos minutos.</div>}
+   </>}
    <p style={{fontSize:12.5,color:'var(--muted)',marginTop:14,textAlign:'center'}} className="flex items-center justify-center gap-1"><ShieldCheck size={14}/> Pago procesado por XPag · Garantía de 7 días</p>
   </div>
  </div>}
