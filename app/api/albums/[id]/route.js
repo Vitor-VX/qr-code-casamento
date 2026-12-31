@@ -11,13 +11,13 @@ export async function POST(request,{params}){
   if(request.headers.get('content-type')?.includes('application/json')){
    const data=await request.json();
    if(data.action==='prepare')return Response.json(await prepareUpload(params.id,data.type,data.size));
-   if(data.action==='complete'&&remote){
+   if(data.action==='complete'){
     const entry=await completeUpload(params.id,data.uploadId,data.type,data.size,data.name,data.message);
     await publish(params.id);return Response.json(entry,{status:201});
    }
    return Response.json({error:'Solicitud inválida.'},{status:400});
   }
-  if(remote)return Response.json({error:'Usa la carga directa.'},{status:400});
+  return Response.json({error:'Usa la carga directa.'},{status:400});
   const form=await request.formData(),file=form.get('file');
   if(!file||typeof file.arrayBuffer!=='function')return Response.json({error:'Selecciona un archivo.'},{status:400});
   const entry=await addEntry(params.id,file,String(form.get('name')||''),String(form.get('message')||''));

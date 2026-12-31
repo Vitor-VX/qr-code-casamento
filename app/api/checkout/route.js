@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {saveOrder,remote} from '../../../lib/product-store';
+import {saveOrder,mongoConfigured} from '../../../lib/product-store';
 import {appBase} from '../../../lib/fulfillment';
 export const runtime='nodejs';
 export async function POST(request){
@@ -8,8 +8,8 @@ export async function POST(request){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email))||!['esencial','pro'].includes(tier)||!['SPEI','OXXO'].includes(method)||!String(names||'').trim())
    return Response.json({error:'Revisa los datos del pedido.'},{status:400});
   const {XPAG_API_BASE,XPAG_CLIENT_ID,XPAG_CLIENT_SECRET,RESEND_API_KEY,RESEND_FROM}=process.env;
-  if(!remote||!XPAG_API_BASE||!XPAG_CLIENT_ID||!XPAG_CLIENT_SECRET||!RESEND_API_KEY||!RESEND_FROM)
-   return Response.json({error:'Los pagos y la entrega aún no están configurados.'},{status:503});
+  const missing=[!mongoConfigured&&'MONGODB_URI',!XPAG_API_BASE&&'XPAG_API_BASE',!XPAG_CLIENT_ID&&'XPAG_CLIENT_ID',!XPAG_CLIENT_SECRET&&'XPAG_CLIENT_SECRET',!RESEND_API_KEY&&'RESEND_API_KEY',!RESEND_FROM&&'RESEND_FROM'].filter(Boolean);
+  if(missing.length)return Response.json({error:'Falta configurar: '+missing.join(', ')},{status:503});
   const base=appBase(),order={id:randomUUID(),ownerToken:randomUUID(),email:String(email).trim(),tier,method,names:String(names).trim().slice(0,80),date:String(date||'').slice(0,40),amount:tier==='pro'?249:149,status:'pending'};
   await saveOrder(order);
   const r=await fetch(XPAG_API_BASE.replace(/\/$/,'')+'/cashin',{method:'POST',headers:{'Content-Type':'application/json','X-Client-Id':XPAG_CLIENT_ID,'X-Client-Secret':XPAG_CLIENT_SECRET},
