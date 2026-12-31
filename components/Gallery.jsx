@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import QRCode from 'qrcode';
-import {Camera,Images,Upload,Heart,Maximize,Radio, X,ChevronLeft,ChevronRight,Monitor,Check} from 'lucide-react';
+import {Camera,Images,Upload,Heart,Maximize,Radio,X,ChevronLeft,ChevronRight,Check,ImagePlus,CalendarHeart,Sparkles,Play} from 'lucide-react';
 
 const LIMIT=20*1024*1024;
 const ACCEPT='image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm';
@@ -87,27 +87,63 @@ export default function Gallery({id,screen=false}){
  if(error&&!album)return <main className="g-shell"><div className="g-empty"><Heart/><h1>No encontramos este álbum</h1><p>{error}</p><button onClick={load}>Intentar de nuevo</button></div></main>;
  if(!album)return <main className="g-shell"><div className="g-empty">Cargando la celebración…</div></main>;
  if(screen)return <main className="g-screen">
-  <div className="g-screen-media">{current?view(current):<div className="g-empty"><Heart/><h1>Esperando recuerdos</h1></div>}</div>
-  <div className="g-screen-info"><div><span className="g-eyebrow">EN VIVO · MIRADAS</span><h1>{album.names}</h1>{current&&<p>Foto de {current.name}</p>}</div>
-   {qr&&<div className="g-screen-qr"><img src={qr} alt="Código QR del álbum"/><span>Escanea y comparte</span></div>}</div>
-  <button className="g-full" onClick={()=>document.documentElement.requestFullscreen?.()}><Maximize size={19}/> Pantalla completa</button>
+  {current&&current.type.startsWith('image/')&&<div className="g-screen-backdrop" style={{backgroundImage:'url('+media(current)+')'}}/>}
+  <div className="g-screen-media">{current?view(current):<div className="g-screen-empty">
+    <span className="g-screen-rings"><Heart size={30}/></span>
+    <span className="g-eyebrow">Miradas · En vivo</span>
+    <h1>{album.names}</h1>
+    <p>Escanea el código de tu mesa y comparte el primer recuerdo de la fiesta.</p>
+   </div>}</div>
+  <div className="g-screen-top"><span className="g-screen-brand"><Heart size={16}/> Miradas</span>
+   <span className="g-screen-live"><span className="g-pulse"/> En vivo{entries.length?' · '+entries.length+' recuerdos':''}</span></div>
+  <div className="g-screen-info"><div className="g-screen-caption">
+    <span className="g-eyebrow">✦ Álbum de la celebración ✦</span><h1>{album.names}</h1>
+    {current?<p>{current.message||('Recuerdo compartido por '+current.name)}<small>— {current.name}</small></p>:<p>Esperando los primeros recuerdos…</p>}
+   </div>
+   {qr&&<div className="g-screen-qr"><img src={qr} alt="Código QR del álbum"/><b>Escanea y comparte</b><span>Sin descargar una app</span></div>}</div>
+  <button className="g-full" onClick={()=>document.documentElement.requestFullscreen?.()}><Maximize size={17}/> Pantalla completa</button>
  </main>;
  return <main className="g-shell">
-  <nav className="g-nav"><a href="/" className="g-brand"><Heart size={19}/> Miradas</a><span className="g-live"><Radio size={15}/> {connected?'En vivo':'Galería compartida'}</span></nav>
-  <section className="g-hero"><div className="g-eyebrow">ÁLBUM DE LA CELEBRACIÓN</div><h1>{album.names}</h1>
-   <p>{album.date||'Una celebración desde muchas miradas'}</p>
-   <button className="g-primary" onClick={()=>{setOpen(true);setNotice('')}}><Camera size={20}/> Compartir recuerdos</button>
-   <div className="g-hero-note">Sin descargar una app · Hasta 20 MB por archivo</div>
+  <nav className="g-nav">
+   <a href="/" className="g-brand"><span className="g-brand-mark"><Heart size={16}/></span>Miradas</a>
+   <span className="g-live"><span className="g-pulse"/> {connected?'En vivo':'Galería compartida'}</span>
+  </nav>
+  <section className="g-hero">
+   <div className="g-hero-inner">
+    <span className="g-eyebrow">✦ Álbum de la celebración ✦</span>
+    <h1>{album.names}</h1>
+    <div className="g-ornament" aria-hidden="true"><span/><Heart size={15}/><span/></div>
+    <p>La fiesta, vista desde tus ojos. Comparte tus fotos y videos y forma parte del segundo álbum.</p>
+    {album.date&&<div className="g-date-pill"><CalendarHeart size={16}/> {album.date}</div>}
+    <div className="g-hero-actions">
+     <button className="g-primary g-primary-big" onClick={()=>{setOpen(true);setNotice('')}}><Camera size={20}/> Enviar fotos</button>
+     <a className="g-secondary" href="#galeria"><Images size={19}/> Ver la galería</a>
+    </div>
+    <div className="g-hero-note"><Sparkles size={14}/> Sin descargar una app · Fotos y videos · Hasta 20 MB por archivo</div>
+   </div>
   </section>
-  <section className="g-gallery"><div className="g-heading"><div><span className="g-eyebrow">RECUERDOS COMPARTIDOS</span><h2>La galería</h2></div><span className="g-count"><Images size={17}/> {entries.length}</span></div>
-   {!entries.length?<div className="g-empty"><Images size={34}/><h3>La historia empieza aquí</h3><p>Las fotos y videos que compartan los invitados aparecerán en esta galería.</p><button onClick={()=>setOpen(true)}>Subir el primer recuerdo</button></div>:
+  <section className="g-gallery" id="galeria">
+   <div className="g-heading">
+    <div><span className="g-eyebrow">Recuerdos compartidos</span><h2>La galería</h2></div>
+    <span className="g-count"><Images size={16}/> {entries.length} {entries.length===1?'recuerdo':'recuerdos'}</span>
+   </div>
+   {!entries.length?<div className="g-empty">
+     <span className="g-empty-icon"><ImagePlus size={30}/></span>
+     <h3>La historia empieza aquí</h3>
+     <p>Todavía no hay fotos. Sé la primera mirada de la celebración y comparte un momento inolvidable.</p>
+     <button className="g-primary" onClick={()=>setOpen(true)}><Camera size={18}/> Subir el primer recuerdo</button>
+    </div>:
     <div className="g-grid">{entries.map((item,i)=><button className="g-tile" key={item.id} onClick={()=>setSelected(i)}>
-     {item.type.startsWith('video/')?<video src={media(item)} muted playsInline preload="metadata"/>:<img src={media(item)} alt={'Recuerdo de '+item.name} loading="lazy"/>}
-     <span>{item.name}</span></button>)}</div>}
+     {item.type.startsWith('video/')?<><video src={media(item)} muted playsInline preload="metadata"/><span className="g-tile-play"><Play size={18}/></span></>:<img src={media(item)} alt={'Recuerdo de '+item.name} loading="lazy"/>}
+     <span className="g-tile-name">{item.name}</span></button>)}</div>}
   </section>
+  <div className="g-sticky-bar">
+   <a href="#galeria"><Images size={19}/> Galería</a>
+   <button onClick={()=>{setOpen(true);setNotice('')}}><Camera size={19}/> Enviar fotos</button>
+  </div>
   {open&&<div className="g-overlay" onClick={()=>!busy&&setOpen(false)}><section className="g-dialog" role="dialog" aria-modal="true" aria-label="Compartir recuerdos" onClick={e=>e.stopPropagation()}>
    <button className="g-close" onClick={()=>setOpen(false)} disabled={busy} aria-label="Cerrar"><X/></button>
-   <span className="g-eyebrow">TU MIRADA CUENTA</span><h2>Compartir recuerdos</h2><p>Elige tus fotos o videos de la celebración.</p>
+   <span className="g-eyebrow">✦ Tu mirada cuenta ✦</span><h2>Enviar fotos</h2><p>Elige tus mejores fotos o videos de la celebración. Aparecerán en la galería al instante.</p>
    <form onSubmit={upload}>
     <label className={'g-drop '+(drag?'drag':'')} onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);choose(e.dataTransfer.files)}}>
      <Upload size={25}/><b>Seleccionar archivos</b><small>Arrastra aquí o toca para elegir · máximo 20 MB</small>
