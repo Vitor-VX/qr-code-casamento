@@ -2,7 +2,7 @@ import {createHash,randomUUID,timingSafeEqual} from 'node:crypto';
 import {createProductAlbum,saveOwner,saveOrder} from '../../../lib/product-store';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
-const HASH='97a82faf5fdabb197a0ac4b5c57d9547554421608f6b5e6078c3bdae765996a5';
+const HASH='0000000000000000000000000000000000000000000000000000000000000000';
 export async function POST(request){
  const token=request.headers.get('x-test-token')||'';
  const digest=createHash('sha256').update(token).digest('hex');
