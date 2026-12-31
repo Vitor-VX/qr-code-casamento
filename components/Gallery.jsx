@@ -141,7 +141,7 @@ export default function Gallery({id,screen=false}){
  </main>;
  return <main className="g-shell g-clean" style={themeVars(album.theme)}>
   <section className="g-clean-cover">
-   {album.coverUrl?<img src={album.coverUrl} alt={'Foto de '+album.names} style={{objectPosition:(album.coverFocusX??50)+'% '+(album.coverFocusY??30)+'%'}}/>:<div className="g-clean-cover-empty"><Heart size={34}/></div>}
+   {album.coverUrl?<><img className="g-clean-cover-blur" src={album.coverUrl} alt="" aria-hidden="true"/><img className="g-clean-cover-main" src={album.coverUrl} alt={'Foto de '+album.names}/></>:<div className="g-clean-cover-empty"><Heart size={34}/></div>}
    <span className="g-clean-brand"><Heart size={14}/> Miradas</span>
   </section>
   <section className="g-clean-head">
