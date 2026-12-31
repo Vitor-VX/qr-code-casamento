@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Mensaje 1",
+    "event": "Miradas",
+    "image": "/testimonials/mensaje-01.png",
+    "alt": "Quería pasar para agradecer la atención, perfecta de ustedes. Pude registrarme y ya lo hice, quedó hermoso. Muchísimas gracias. Después, si tienen WhatsApp, pásenmelo que se lo voy a mandar a mis amigos que se van a casar."
+  },
+  {
+    "name": "Mensaje 2",
+    "event": "Miradas",
+    "image": "/testimonials/mensaje-02.png",
+    "alt": "Qué genial. Qué maravilla. Muchas gracias. Quiero casarme de nuevo para comprar este servicio."
+  },
+  {
+    "name": "Mensaje 3",
+    "event": "Miradas",
+    "image": "/testimonials/mensaje-03.png",
+    "alt": "Me encantó, me encantó. Súper fácil. Gracias por el soporte."
+  },
+  {
+    "name": "Mensaje 4",
+    "event": "Miradas",
+    "image": "/testimonials/mensaje-04.png",
+    "alt": "¡Qué maravilla! Muchas gracias. ¡Me encantó! ¡Los voy a recomendar muchísimo!"
+  },
+  {
+    "name": "Mensaje 5",
+    "event": "Miradas",
+    "image": "/testimonials/mensaje-05.png",
+    "alt": "Decidí no tener fotógrafo, quería una boda sin cara de boda, nada tradicional, sin poses forzadas. ¡Y un detalle que marcó toda la diferencia fue la plataforma! ¡Fue increíble ver todo a través de los ojos de los invitados! ¡Perfecto!"
+  }
+]

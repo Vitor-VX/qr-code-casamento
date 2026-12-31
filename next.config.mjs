@@ -1,2 +1,6 @@
 /** @type {import('next').NextConfig} */
-export default {images:{remotePatterns:[{protocol:'https',hostname:'images.unsplash.com'}]}};
+export default {
+ distDir:process.env.NEXT_BUILD_DIR||'.next',
+ images:{remotePatterns:[{protocol:'https',hostname:'images.unsplash.com'}]},
+ experimental:{outputFileTracingIncludes:{'/api/webhooks/xpag':['./assets/kit/miradas-entregaveis.pdf'],'/api/plantillas':['./assets/kit/miradas-entregaveis.pdf']}}
+};

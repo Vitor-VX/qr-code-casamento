@@ -17,3 +17,7 @@ npm run dev
 Los assets binarios de `public/` (video demo, poster, imágenes, fuentes) no viven en este repositorio: el build los descarga con `scripts/fetch-video.mjs` (variable `PUBLIC_ASSETS_URL` o URL por defecto del bundle).
 
 Música del video demo: "Autumn Day" — Kevin MacLeod (incompetech.com), CC BY 4.0.
+# Producto Miradas
+
+Consulta [PRODUCTO.md](./PRODUCTO.md) para configurar la galería, R2, WebSocket, pagos y entrega por correo.
+

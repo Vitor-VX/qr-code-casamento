@@ -1,11 +1,13 @@
 'use client';
-import {useEffect,useState} from 'react';
-import {Camera,Smartphone,Sunrise,ShieldCheck,Zap,CreditCard,Video,Download,Mail,Lock,Printer,Trophy,FileArchive,Heart} from 'lucide-react';
+import {useEffect,useRef,useState} from 'react';
+import {QrTableCard, StepPreview, TrustSection} from './landing-elements';
+import DeliverableCarousel from './deliverable-carousel';
+import ChallengeShowcase from './challenge-showcase';
+import {Camera,Smartphone,Sunrise,ShieldCheck,Zap,CreditCard,Video,Download,Mail,Lock,Printer,Trophy,FileArchive,Heart,Play} from 'lucide-react';
 
-const IMGS=['photo-1519741497674-611481863552','photo-1511285560929-80b456fea0bc','photo-1465495976277-4387d4b0b4c6','photo-1522673607200-164d1b6ce486','photo-1583939003579-730e3918a45a','photo-1520854221256-17451cc331bf','photo-1532712938310-34cb3982ef74','photo-1469371670807-013ccf25f16a','photo-1519225421980-715cb0215aed'];
-const u=(i,w=600)=>`https://images.unsplash.com/${i}?w=${w}&q=75`;
+const IMGS=[1,2,3,4,4,3,1,4,2].map(i=>'/images/boda-'+i+'.jpg');
+const u=i=>i;
 const EVENTS=[['💍 Boda','El QR en cada mesa y el álbum se llena solo mientras bailan.'],['👑 XV años','Sus amigas suben cada momento y ella amanece con el álbum completo de sus XV.'],['🕊️ Bautizo','Todos los ángulos del bautizo, sin pedir fotos en el grupo familiar.'],['🎓 Graduación','La generación entera subiendo fotos a un solo álbum de graduación.'],['🎉 Otro evento','Baby shower, aniversario, cumpleaños: si hay invitados con celular, funciona.']];
-const CAPS=['El QR en la mesa, listo para escanear','Cada invitado, un fotógrafo más','Amanece con la fiesta completa en tu celular'];
 const FAQ=[
 ['¿Mis invitados necesitan descargar una app?','No. Escanean el QR con la cámara del celular, se abre tu álbum en el navegador y suben fotos y videos. Sin registro y sin contraseñas.'],
 ['¿Cuántos invitados pueden subir fotos?','Ilimitados en ambos planes. 50 o 500 invitados: el álbum recibe todo.'],
@@ -18,62 +20,71 @@ const FAQ=[
 ['¿Qué pasa si no me gusta?','Tienes 7 días de garantía: escríbenos y te devolvemos tu dinero, sin preguntas incómodas.']];
 
 export default function Page(){
- const [count,setCount]=useState(128);
+ const videoRef=useRef(null);
+ const [videoStarted,setVideoStarted]=useState(false);
  const [ev,setEv]=useState(0);
- const [slide,setSlide]=useState(0);
  const [tier,setTier]=useState(null);
  const [method,setMethod]=useState('SPEI');
  const [email,setEmail]=useState('');
+ const [eventNames,setEventNames]=useState('');
+ const [eventDate,setEventDate]=useState('');
  const [paybox,setPaybox]=useState(null);
  const [busy,setBusy]=useState(false);
  const [toast,setToast]=useState('');
- const [cd,setCd]=useState('');
- useEffect(()=>{const a=setInterval(()=>setCount(c=>c+Math.floor(Math.random()*3)),2600);const b=setInterval(()=>setSlide(s=>(s+1)%3),3400);return()=>{clearInterval(a);clearInterval(b)}},[]);
- useEffect(()=>{const end=new Date('2027-01-07T23:59:59-06:00').getTime();
-  const tick=()=>{const ms=end-Date.now();if(ms<=0){setCd('');return}
-   const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
-   setCd(`${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m`)};
-  tick();const t=setInterval(tick,30000);return()=>clearInterval(t)},[]);
+ const [seconds,setSeconds]=useState(900);
+ useEffect(()=>{const end=Date.now()+900000;
+  const tick=()=>setSeconds(Math.max(0,Math.ceil((end-Date.now())/1000)));
+  tick();const t=setInterval(tick,1000);return()=>clearInterval(t)},[]);
+ const cd=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
  const price=tier==='pro'?499:289;
+ function playPresentation(){
+  const video=videoRef.current;if(!video)return;
+  video.muted=false;
+  setVideoStarted(true);
+  video.play().catch(()=>setVideoStarted(false));
+ }
+ function chooseTier(t){if(!seconds){showToast('La oferta terminó. Recarga la página para iniciar otra visita.');return}setTier(t);setPaybox(null)}
  function showToast(t){setToast(t);setTimeout(()=>setToast(''),3400)}
  async function pay(){
+  if(!seconds){showToast('La oferta de esta visita terminó. Recarga la página.');return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){showToast('Escribe un correo válido 📧');return}
   setBusy(true);
   try{
-   let sid=localStorage.getItem('miradas_sid');if(!sid){sid=Math.random().toString(36).slice(2);localStorage.setItem('miradas_sid',sid)}
-   const r=await fetch('https://kendy-dossie-es.vercel.app/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({method,email,product:'album',tier,sid})});
-   const d=await r.json();setPaybox(d);
-  }catch(e){showToast('Error de conexión, intenta de nuevo')}
+   if(!eventNames.trim()){showToast('Escribe los nombres de la pareja.');setBusy(false);return}
+   const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({method,email,tier,names:eventNames,date:eventDate})});
+   const d=await r.json();if(!r.ok)throw Error(d.error);setPaybox(d);
+  }catch(e){showToast(e.message||'Error de conexión, intenta de nuevo')}
   setBusy(false);
  }
  return(<>
- <div className="bar">{cd?<>Asegúralo ahora y úsalo el día de tu boda · el precio sube en <b>{cd}</b></>:<>Precio de lanzamiento · <b>Esencial $289</b> · Pago único, sin mensualidad</>}</div>
+ <div className="bar"><span>Reserva hoy y úsalo el día de tu evento</span><span className="bar-timer">⏳ Esta oferta vence en <b>{seconds ? cd : "Finalizada"}</b></span></div>
  <div className="wrap">
   <header>
-   <div className="logo">Miradas<span>.</span></div>
+   <div className="logo"><Camera size={20} strokeWidth={1.4}/> MIRADAS</div>
   </header>
 
   <div className="hero">
-   <div className="kicker">1 boda · 80 invitados · 80 celulares · 80 fotógrafos</div>
-   <h1>Tus invitados van a tomar <em>más de 500 fotos</em> en tu boda. ¿Cuántas van a llegar a ti?</h1>
-   <p className="sub">Con Miradas, cada invitado escanea el código QR de su mesa y sus fotos y videos caen <b>directo en tu álbum</b>, en el momento. Sin app, sin registro y sin perseguir a nadie después. Lo dejas listo en 2 minutos.</p>
-   <a className="btn" href="#planes">Ver planes y activar mi álbum</a>
-   <div style={{marginTop:14}}><a href="/demo" style={{color:'var(--rose-d)',fontWeight:700}}>Probar la demo como invitado →</a></div>
+   <h1>El código QR que convierte a cada invitado en <em>fotógrafo de tu boda</em></h1>
+   <p className="sub">Configúralo en 2 minutos, ponlo en las mesas y recibe las fotos durante la fiesta. Cada invitado las envía desde su celular, sin descargar nada.</p>
+   <a className="btn" href="#planes">Quiero las fotos de mis invitados</a>
 
    <div className="phone"><div className="scr">
-    <video src="/videos/miradas-demo.mp4" poster="/videos/miradas-poster.jpg" controls playsInline preload="metadata" style={{width:'100%',aspectRatio:'9/16',objectFit:'cover',display:'block',background:'#241A14'}} aria-label="Cómo funciona Miradas en 39 segundos"/>
+    {!videoStarted&&<button className="hero-video-poster" onClick={playPresentation} aria-label="Ver cómo funciona Miradas, 40 segundos con audio">
+     <img src="/images/miradas-video-capa.jpg" alt=""/>
+     <span className="hero-video-shade"/>
+     <span className="hero-video-play"><Play size={28} fill="currentColor"/></span>
+     <span className="hero-video-label"><strong>Mira cómo funciona</strong><small>40 segundos · Con audio</small></span>
+    </button>}
+    <video ref={videoRef} src="/videos/miradas-remotion-boda-1080.mp4" controls playsInline preload="none" className={videoStarted?'hero-video-active':'hero-video-hidden'} onEnded={()=>{if(videoRef.current)videoRef.current.currentTime=0;setVideoStarted(false)}} aria-label="Presentación de Miradas"/>
    </div></div>
-   <p style={{color:'var(--muted)',fontSize:14,marginTop:10}}>▶ Mira cómo funciona en 39 segundos</p>
-   <p style={{color:'var(--muted)',fontSize:11,marginTop:4}}>Música: “Autumn Day” — Kevin MacLeod (incompetech.com) · CC BY 4.0</p>
 
-   <div className="proof">
-    <span>📷 Sin app para invitados</span><span>💳 Pago único SPEI / OXXO</span><span>⚡ Activo en 2 minutos</span><span>🛡️ Garantía de 7 días</span>
-   </div>
-
-   <div className="bullets">
-    <div className="b"><div className="ic"><Camera color="#B76E79"/></div><h3>El segundo álbum de tu boda</h3><p>El fotógrafo captura la ceremonia. Tus invitados capturan todo lo demás: la abuela bailando, el padrino llorando, la foto escondida que nadie te mandó.</p></div>
-    <div className="b"><div className="ic"><Smartphone color="#B76E79"/></div><h3>Sin app, sin cuentas</h3><p>Escanean el QR con la cámara del celular y suben. Si tu tía sabe usar WhatsApp, sabe usar Miradas.</p></div>
-    <div className="b"><div className="ic"><Sunrise color="#B76E79"/></div><h3>Amanece con todo en tu celular</h3><p>Al día siguiente abres tu álbum y ahí está la fiesta completa, contada por 80 miradas distintas.</p></div>
+   <div className="hero-benefits">
+    <ul>
+     <li>Cada mesa recibe retos de fotografía para completar</li>
+     <li>Vive la fiesta desde la mirada de quienes amas</li>
+     <li>Guarda las fotos junto con los mensajes de quienes estuvieron ahí</li>
+    </ul>
+    <p>Compra hoy y úsalo en la fecha de tu evento, sea <strong>dentro de 2 semanas o dentro de 2 años.</strong></p>
    </div>
   </div>
 
@@ -85,13 +96,13 @@ export default function Page(){
 
   <section>
    <div className="split">
-    <img className="r" src={u(IMGS[0],900)} alt="Pareja el día de su boda"/>
+    <video className="r wedding-moment-video" src="/videos/momentos-de-boda.mp4" autoPlay muted loop playsInline controls preload="metadata" aria-label="Momentos de la celebración"/>
     <div>
      <div className="kicker">En la fiesta</div>
      <h2>Los momentos que el fotógrafo no alcanza a ver</h2>
      <p>Tu fotógrafo es uno solo. Mientras retrata el pastel, tu abuela está bailando, tu padrino está llorando de risa y tu mejor amiga capturó el instante exacto en que se miraron.</p>
      <p>Esas fotos existen. Hoy quedan presas en celulares ajenos y se pierden entre miles de imágenes. Con el QR en la mesa, cada invitado se convierte en fotógrafo de tu historia — y todo llega a un solo álbum, esa misma noche.</p>
-     <a className="btn ghost" href="/demo">Ver cómo sube un invitado</a>
+     <a className="btn ghost" href="#planes">Ver planes</a>
     </div>
    </div>
   </section>
@@ -100,35 +111,16 @@ export default function Page(){
    <div className="sec-head"><div className="kicker">Cómo funciona</div><h2>Listo en 2 minutos, sin complicarte</h2>
    <p>Compras, recibes tu enlace y tu QR por correo, imprimes los letreritos y los pones en las mesas. Eso es todo.</p></div>
    <div className="steps">
-    <div className="step"><div className="n">1</div><h3>Activa tu álbum</h3><p>Elige tu plan, paga por SPEI u OXXO y recibe al instante tu panel, tu enlace de invitados y tu código QR.</p></div>
-    <div className="step"><div className="n">2</div><h3>Pon el QR en las mesas</h3><p>Genera e imprime el letrerito desde tu panel, con sus nombres y la fecha. Un QR por mesa es suficiente.</p></div>
-    <div className="step"><div className="n">3</div><h3>Recibe, descarga y guarda</h3><p>Las fotos llegan en vivo. Tu álbum queda guardado <b>3 meses después del evento (Esencial)</b> o <b>6 meses (Pro)</b>. Antes de eliminarlo te avisamos por correo para que descargues tu ZIP completo y tu PDF de retrospectiva.</p></div>
+    <div className="step"><QrTableCard/><div className="n">1</div><h3>Pon el QR en las mesas</h3><p>Activa tu álbum e imprime el letrerito desde tu panel, con sus nombres y la fecha. Un QR por mesa es suficiente.</p></div>
+    <div className="step"><StepPreview video/><div className="n">2</div><h3>Los invitados envían</h3><p>Escanean el código con la cámara y eligen sus fotos y videos para compartirlos durante la fiesta.</p></div>
+    <div className="step"><StepPreview gallery/><div className="n">3</div><h3>Recibe, descarga y guarda</h3><p>Las fotos llegan en vivo. Tu álbum queda guardado <b>3 meses después del evento (Esencial)</b> o <b>6 meses (Pro)</b>. Antes de eliminarlo te avisamos por correo para que descargues tu ZIP completo y tu PDF de retrospectiva.</p></div>
    </div>
   </section>
 
-  <section className="dark" style={{borderRadius:34}}>
-   <div className="wrap">
-    <div className="sec-head"><div className="kicker" style={{color:'var(--gold)'}}>Desafíos por mesa</div>
-    <h2 style={{color:'#fff'}}>Convierte cada mesa en una misión</h2>
-    <p>Incluidos en el plan Pro: retos divertidos para que ningún invitado se quede sin subir fotos.</p></div>
-    <div className="chal">
-     <div className="c"><b>📸 La foto más emotiva</b><p>La mesa que capture el momento que haga llorar a la novia, gana.</p></div>
-     <div className="c"><b>🕺 El mejor baile</b><p>Video del invitado que se robe la pista. Sin pena.</p></div>
-     <div className="c"><b>👵 Tres generaciones</b><p>Abuela, mamá e hija en una sola foto. Tesoro familiar.</p></div>
-     <div className="c"><b>🤫 Foto escondida</b><p>El momento que los novios no vieron… hasta abrir el álbum.</p></div>
-    </div>
-   </div>
-  </section>
+  <ChallengeShowcase/>
 
-  <section>
-   <div className="sec-head"><div className="kicker">Sin humo</div><h2>Pruébalo tú misma, ahora</h2>
-   <p>No te pedimos que nos creas: entra a la demo, sube una foto como lo haría un invitado y mírala aparecer en el álbum de la pareja.</p></div>
-   <div style={{textAlign:'center'}}>
-    <a className="btn" href="/demo">Abrir demo de invitado</a>
-    <a className="btn ghost" href="/panel" style={{marginLeft:8}}>Ver panel de la pareja</a>
-   </div>
-  </section>
-
+  <DeliverableCarousel/>
+  <TrustSection/>
   <section style={{paddingTop:0}}>
    <div className="sec-head"><div className="kicker">Beneficios</div><h2>Todo lo que incluye tu álbum</h2></div>
    <div className="bens">
@@ -142,22 +134,16 @@ export default function Page(){
    </div>
   </section>
 
-  <section style={{paddingTop:0}}>
-   <div className="value">
-    <div className="kicker">Ponlo en perspectiva</div>
-    <h2>Cuesta menos que un ramo de flores… y dura para siempre</h2>
-    <p>El ramo se marchita en una semana. Las 500 fotos de tus invitados, con los momentos que nadie más vio, se quedan contigo toda la vida. Pago único, sin mensualidad.</p>
-   </div>
+  <section className="perspective-section">
+   <div className="kicker">Perspectiva</div>
+   <h2>¿Cuánto vale <em>revivir ese día?</em></h2>
+   <p>Vas a pasar meses planeando. El vestido, la decoración, el banquete, el fotógrafo. Todo para que el día sea perfecto.</p>
+   <p>Miradas reúne cada momento en un solo lugar y cuesta menos que el ramo. Dentro de 10, 20 o 30 años, todavía tendrás cada abrazo, cada lágrima y cada risa de ese día.</p>
   </section>
 
   <section id="planes" style={{paddingTop:0}}>
-   <div className="sec-head"><div className="kicker">Planes</div><h2>Elige tu álbum</h2>
+   <div className="sec-head"><div className="kicker">Planes</div><h2>Elige el plan ideal para <em>tu boda</em></h2>
    <p>Ambos con QR ilimitado para mesas, subidas sin app y pago único por SPEI u OXXO.</p></div>
-
-   <div className="slideshow">
-    {IMGS.slice(1,4).map((i,idx)=><img key={i} className={slide===idx?'on':''} src={u(i,1100)} alt=""/>)}
-    <div className="cap">{CAPS[slide]}</div>
-   </div>
 
    <div className="plans">
     <div className="plan">
@@ -173,7 +159,7 @@ export default function Page(){
       <li className="hl">🎁 Bonus: ZIP en alta calidad</li>
       <li>💬 Soporte por correo</li>
      </ul>
-     <button className="btn ghost" onClick={()=>{setTier('esencial');setPaybox(null)}}>Quiero Esencial</button>
+    <button className="btn ghost" onClick={()=>chooseTier('esencial')}>Quiero Esencial</button>
     </div>
     <div className="plan pro">
      <div className="tag">El favorito</div>
@@ -189,7 +175,7 @@ export default function Page(){
       <li className="hl">🎁 Bonus: letreritos + ZIP HD</li>
       <li>💬 Soporte prioritario</li>
      </ul>
-     <button className="btn" onClick={()=>{setTier('pro');setPaybox(null)}}>Quiero Pro</button>
+    <button className="btn" onClick={()=>chooseTier('pro')}>Quiero Pro</button>
     </div>
    </div>
    <p style={{textAlign:'center',color:'var(--muted)',fontSize:14,marginTop:18}}>La diferencia es pequeña: por $210 más, tu álbum vive 6 meses y te llevas desafíos + PDF de retrospectiva.</p>
@@ -205,9 +191,10 @@ export default function Page(){
   </section>
 
   <section style={{paddingTop:0}}>
-   <div className="guarantee">
-    <div className="seal"><b>7</b><span>días</span></div>
+   <div className="guarantee guarantee-card">
+    <div className="guarantee-medallion" aria-label="Garantía de 7 días"><ShieldCheck size={23} strokeWidth={1.6}/><b>7</b><span>días</span></div>
     <div>
+     <div className="guarantee-kicker">Garantía Miradas</div>
      <h2 style={{fontSize:26,marginBottom:8}}>Pruébalo 7 días, sin riesgo</h2>
      <p style={{color:'var(--muted)'}}>Activa tu álbum, pruébalo con tu familia y si no te encanta, escríbenos dentro de los 7 días y te devolvemos tu dinero. Así de simple: el riesgo lo corremos nosotros, no tú.</p>
     </div>
@@ -223,7 +210,7 @@ export default function Page(){
    <div className="script" style={{fontSize:40,color:'var(--gold)'}}>Tu fiesta, contada por todos</div>
    <h2>No dejes que las mejores fotos de tu boda se pierdan en celulares ajenos</h2>
    <p>Activa el plan Pro hoy: álbum 6 meses después del evento, desafíos por mesa, ZIP completo y PDF de retrospectiva, por un solo pago de $499 MXN.</p>
-   <button className="btn" onClick={()=>{setTier('pro');setPaybox(null)}}>Activar mi álbum Pro — $499</button>
+   <button className="btn" onClick={()=>chooseTier('pro')}>Activar mi álbum Pro — $499</button>
    <div style={{marginTop:16}}><a href="#planes" style={{color:'#C9B8A6'}}>o ver el plan Esencial de $289</a></div>
   </div>
 
@@ -237,6 +224,10 @@ export default function Page(){
    <p className="muted">Pago único. Tu acceso llega por correo al confirmarse el pago.</p>
    <div className="field"><label>Tu correo (ahí llega tu álbum)</label>
     <input type="email" placeholder="tucorreo@ejemplo.com" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></div>
+   <div className="field"><label>Nombres de la pareja</label>
+    <input value={eventNames} maxLength={80} placeholder="Valeria & Diego" onChange={e=>setEventNames(e.target.value)}/></div>
+   <div className="field"><label>Fecha del evento (opcional)</label>
+    <input type="date" value={eventDate} onChange={e=>setEventDate(e.target.value)}/></div>
    <div className="field"><label>Método de pago</label>
     <div className="methods">
      <button className={method==='SPEI'?'on':''} onClick={()=>setMethod('SPEI')}>🏦 SPEI</button>
@@ -247,7 +238,9 @@ export default function Page(){
     <div className="paybox" style={{display:'block'}}>
      {paybox.clabe?<><b>Transfiere por SPEI</b> a esta CLABE:<div className="big">{paybox.clabe}</div>Banco: <b>{paybox.bank||'—'}</b> · Monto exacto: <b>${paybox.amount} MXN</b></>
       :<><b>Paga en OXXO</b> con esta referencia:<div className="big">{paybox.reference}</div>Monto exacto: <b>${paybox.amount} MXN</b></>}
-     <br/><span style={{color:'var(--muted)',fontSize:13.5}}>Al confirmarse, tu álbum llega a <b>{email}</b>. Guarda tu comprobante.</span>
+      {paybox.beneficiary&&<div>Beneficiario: {paybox.beneficiary}</div>}
+      {paybox.barcode&&<img src={paybox.barcode} alt="Código de barras OXXO" style={{maxWidth:'100%'}}/>}
+      <br/><span style={{color:'var(--muted)',fontSize:13.5}}>Al confirmarse, tu álbum llega a <b>{email}</b>. Guarda tu comprobante.</span>
     </div>
     :<div className="paybox" style={{display:'block'}}>No pudimos generar el pago en este momento. Inténtalo de nuevo en unos minutos.</div>)}
    <p style={{fontSize:12.5,color:'var(--muted)',marginTop:14,textAlign:'center'}} className="flex items-center justify-center gap-1"><ShieldCheck size={14}/> Pago procesado por XPag · Garantía de 7 días</p>
