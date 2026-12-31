@@ -46,6 +46,16 @@ export default function Gallery({id,screen=false}){
   const t=setInterval(()=>setSelected(i=>i===null?0:(i+1)%album.entries.length),6000);
   return()=>clearInterval(t);
  },[screen,album?.entries?.length]);
+ useEffect(()=>{
+  if(selected===null||screen)return;
+  const onKey=e=>{
+   if(e.key==='Escape')setSelected(null);
+   const total=album?.entries?.length||0;if(!total)return;
+   if(e.key==='ArrowLeft')setSelected(i=>i===null?null:(i-1+total)%total);
+   if(e.key==='ArrowRight')setSelected(i=>i===null?null:(i+1)%total);
+  };
+  addEventListener('keydown',onKey);return()=>removeEventListener('keydown',onKey);
+ },[selected,screen,album?.entries?.length]);
  function choose(list){
   const next=Array.from(list||[]);
   if(next.some(f=>!allowed.has(f.type)||!f.size||f.size>LIMIT)){setNotice('Usa JPG, PNG, WebP o video compatible de hasta 20 MB por archivo.');return}
@@ -142,7 +152,7 @@ export default function Gallery({id,screen=false}){
    <button onClick={()=>{setOpen(true);setNotice('')}}><Camera size={19}/> Enviar fotos</button>
   </div>
   {open&&<div className="g-overlay" onClick={()=>!busy&&setOpen(false)}><section className="g-dialog" role="dialog" aria-modal="true" aria-label="Compartir recuerdos" onClick={e=>e.stopPropagation()}>
-   <button className="g-close" onClick={()=>setOpen(false)} disabled={busy} aria-label="Cerrar"><X/></button>
+   <button type="button" className="g-close" onClick={()=>setOpen(false)} disabled={busy} aria-label="Cerrar"><X size={22} strokeWidth={2.6}/></button>
    <span className="g-eyebrow">✦ Tu mirada cuenta ✦</span><h2>Enviar fotos</h2><p>Elige tus mejores fotos o videos de la celebración. Aparecerán en la galería al instante.</p>
    <form onSubmit={upload}>
     <label className={'g-drop '+(drag?'drag':'')} onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);choose(e.dataTransfer.files)}}>
@@ -157,10 +167,10 @@ export default function Gallery({id,screen=false}){
    </form>
   </section></div>}
   {current&&<div className="g-overlay g-lightbox" role="dialog" aria-modal="true" aria-label="Recuerdo" onClick={()=>setSelected(null)}>
-   <button className="g-close" onClick={()=>setSelected(null)} aria-label="Cerrar"><X/></button>
+   <button type="button" className="g-close" onClick={e=>{e.stopPropagation();setSelected(null)}} aria-label="Cerrar"><X size={26} strokeWidth={2.6}/></button>
    <div onClick={e=>e.stopPropagation()}>{view(current)}<p>{current.name}{current.message?' · '+current.message:''}</p></div>
-   <button onClick={e=>{e.stopPropagation();setSelected((selected-1+entries.length)%entries.length)}} aria-label="Anterior"><ChevronLeft/></button>
-   <button onClick={e=>{e.stopPropagation();setSelected((selected+1)%entries.length)}} aria-label="Siguiente"><ChevronRight/></button>
+   <button type="button" className="g-nav-btn g-nav-prev" onClick={e=>{e.stopPropagation();setSelected((selected-1+entries.length)%entries.length)}} aria-label="Anterior"><ChevronLeft size={28} strokeWidth={2.6}/></button>
+   <button type="button" className="g-nav-btn g-nav-next" onClick={e=>{e.stopPropagation();setSelected((selected+1)%entries.length)}} aria-label="Siguiente"><ChevronRight size={28} strokeWidth={2.6}/></button>
   </div>}
   <footer className="g-footer">Miradas · Recuerdos de la celebración</footer>
  </main>;

@@ -4,10 +4,11 @@ import {CalendarHeart,Download,FileDown,Heart,Images,MonitorPlay,QrCode,Sparkles
 import {getOwner,readProductAlbum} from '../../../lib/product-store';
 import {appBase} from '../../../lib/fulfillment';
 import CopyLink from '../../../components/CopyLink';
+import Moderation from '../../../components/Moderation';
 export const dynamic='force-dynamic';
 export default async function Organizer({params}){
  const owner=await getOwner(params.token);if(!owner)notFound();
- const album=await readProductAlbum(owner.id);if(!album)notFound();
+ const album=await readProductAlbum(owner.id,{includeHidden:true});if(!album)notFound();
  const url=appBase()+'/album/'+album.id;
  const qr=await QRCode.toDataURL(url,{width:1000,margin:3,color:{dark:'#3b252b',light:'#ffffff'}});
  const plan=album.tier==='pro'?'Pro':'Esencial';
@@ -80,6 +81,15 @@ export default async function Organizer({params}){
      </ol>
     </div>
    </div>
+
+   <section className="g-mod-section" id="moderar">
+    <div className="g-section-head">
+     <span className="g-eyebrow">Solo tú ves esta sección</span>
+     <h2>Moderar recuerdos</h2>
+     <p className="g-mod-intro">Edita el nombre o el mensaje, oculta lo que no quieras mostrar en la galería y el telón, o elimina una foto para siempre.</p>
+    </div>
+    <Moderation token={params.token} initialEntries={album.entries}/>
+   </section>
   </section>
   <footer className="g-footer">Miradas · El segundo álbum de tu celebración</footer>
  </main>;
