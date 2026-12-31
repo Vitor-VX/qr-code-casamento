@@ -1,0 +1,8 @@
+node_modules/
+.next/
+public/
+*.mp4
+*.tgz
+*.png
+*.jpg
+.env*
