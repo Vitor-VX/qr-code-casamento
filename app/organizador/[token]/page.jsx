@@ -5,7 +5,7 @@ import {getOwner,readProductAlbum} from '../../../lib/product-store';
 import {appBase} from '../../../lib/fulfillment';
 import CopyLink from '../../../components/CopyLink';
 import Moderation from '../../../components/Moderation';
-import CoverUpload from '../../../components/CoverUpload';
+import Customize from '../../../components/Customize';
 export const dynamic='force-dynamic';
 export default async function Organizer({params}){
  const owner=await getOwner(params.token);if(!owner)notFound();
@@ -87,7 +87,6 @@ export default async function Organizer({params}){
       </div>
      </div>
 
-     <CoverUpload token={params.token} coverUrl={album.coverUrl}/>
      <ol className="g-steps">
       <li><span>1</span><div><b>Imprime tus tarjetas</b><p>Coloca el QR en cada mesa con el PDF de entregables.</p></div></li>
       <li><span>2</span><div><b>Tus invitados comparten</b><p>Escanean, eligen fotos o videos y los envían sin app.</p></div></li>
@@ -95,6 +94,15 @@ export default async function Organizer({params}){
      </ol>
     </div>
    </div>
+
+   <section className="g-mod-section" id="personalizar">
+    <div className="g-section-head">
+     <span className="g-eyebrow">Tu página, tu estilo</span>
+     <h2>Personalizar</h2>
+     <p className="g-mod-intro">Foto de portada, colores, nombres, fecha y mensaje de bienvenida — con vista previa de lo que ve el invitado al escanear el QR.</p>
+    </div>
+    <Customize token={params.token} album={album} guestUrl={'/album/'+album.id}/>
+   </section>
 
    <section className="g-mod-section" id="moderar">
     <div className="g-section-head">
