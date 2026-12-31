@@ -1,4 +1,4 @@
-import {moderateEntry} from '../../../../lib/product-store';
+import {moderateEntry,prepareCover,completeCover} from '../../../../lib/product-store';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 // Moderação do organizador. O ownerToken da URL é a credencial:
@@ -6,7 +6,15 @@ export const dynamic='force-dynamic';
 export async function POST(request,{params}){
  try{
   const data=await request.json().catch(()=>({}));
-  if(!['update','toggle-hidden','delete'].includes(data.action))
+  if(data.action==='cover-prepare'){
+    const result=await prepareCover(params.token,data.type,data.size);
+    return result?Response.json(result,{headers:{'Cache-Control':'no-store'}}):Response.json({error:'No encontrado.'},{status:404});
+   }
+   if(data.action==='cover-complete'){
+    const result=await completeCover(params.token,data.filename,data.type,data.size);
+    return result?Response.json(result,{headers:{'Cache-Control':'no-store'}}):Response.json({error:'No encontrado.'},{status:404});
+   }
+   if(!['update','toggle-hidden','delete','approve'].includes(data.action))
    return Response.json({error:'Solicitud inválida.'},{status:400,headers:{'Cache-Control':'no-store'}});
   const result=await moderateEntry(params.token,data.entryId,data.action,data);
   if(!result)return Response.json({error:'No encontrado.'},{status:404,headers:{'Cache-Control':'no-store'}});

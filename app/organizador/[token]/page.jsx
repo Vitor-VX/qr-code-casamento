@@ -1,10 +1,11 @@
 import {notFound} from 'next/navigation';
 import QRCode from 'qrcode';
-import {CalendarHeart,Download,FileDown,Heart,Images,MonitorPlay,QrCode,Sparkles} from 'lucide-react';
+import {Archive,BookHeart,CalendarHeart,Download,FileDown,Heart,Images,MonitorPlay,QrCode,Sparkles} from 'lucide-react';
 import {getOwner,readProductAlbum} from '../../../lib/product-store';
 import {appBase} from '../../../lib/fulfillment';
 import CopyLink from '../../../components/CopyLink';
 import Moderation from '../../../components/Moderation';
+import CoverUpload from '../../../components/CoverUpload';
 export const dynamic='force-dynamic';
 export default async function Organizer({params}){
  const owner=await getOwner(params.token);if(!owner)notFound();
@@ -67,6 +68,18 @@ export default async function Organizer({params}){
        <small>Descarga tus entregables en PDF</small>
        <em>Descargar PDF →</em>
       </a>
+      <a className="g-action-card" href={'/api/organizador/'+encodeURIComponent(params.token)+'/download?format=zip'}>
+       <span className="g-action-icon"><Archive size={24}/></span>
+       <b>Descargar todo (ZIP)</b>
+       <small>Fotos y videos originales con nombres, mesas y mensajes</small>
+       <em>Descargar ZIP →</em>
+      </a>
+      <a className="g-action-card" href={'/api/organizador/'+encodeURIComponent(params.token)+'/download?format=pdf'}>
+       <span className="g-action-icon"><BookHeart size={24}/></span>
+       <b>Álbum retrospectiva PDF</b>
+       <small>Portada, fotos, mensajes y corazones para guardar</small>
+       <em>Descargar PDF →</em>
+      </a>
       <div className="g-action-card g-action-note">
        <span className="g-action-icon"><Heart size={24}/></span>
        <b>Guarda este enlace</b>
@@ -74,6 +87,7 @@ export default async function Organizer({params}){
       </div>
      </div>
 
+     <CoverUpload token={params.token} coverUrl={album.coverUrl}/>
      <ol className="g-steps">
       <li><span>1</span><div><b>Imprime tus tarjetas</b><p>Coloca el QR en cada mesa con el PDF de entregables.</p></div></li>
       <li><span>2</span><div><b>Tus invitados comparten</b><p>Escanean, eligen fotos o videos y los envían sin app.</p></div></li>
@@ -86,7 +100,7 @@ export default async function Organizer({params}){
     <div className="g-section-head">
      <span className="g-eyebrow">Solo tú ves esta sección</span>
      <h2>Moderar recuerdos</h2>
-     <p className="g-mod-intro">Edita el nombre o el mensaje, oculta lo que no quieras mostrar en la galería y el telón, o elimina una foto para siempre.</p>
+     <p className="g-mod-intro">Los recuerdos nuevos esperan tu aprobación antes de salir en el telón. Edita nombre, mesa o mensaje, aprueba, oculta o elimina.</p>
     </div>
     <Moderation token={params.token} initialEntries={album.entries}/>
    </section>
